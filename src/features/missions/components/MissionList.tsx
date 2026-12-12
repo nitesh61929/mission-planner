@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { MAX_NAME_LENGTH } from "../types";
 import type { Mission } from "../types";
 import styles from "./MissionList.module.css";
 
@@ -45,6 +46,7 @@ export function MissionList({
             id="mission-name"
             type="text"
             placeholder="e.g. Harbor survey"
+            maxLength={MAX_NAME_LENGTH}
             value={name}
             onChange={(event) => {
               setName(event.target.value);
@@ -60,6 +62,11 @@ export function MissionList({
         {nameError && (
           <p id="mission-name-error" className={styles.fieldError}>
             Enter a name for the mission.
+          </p>
+        )}
+        {name.length >= MAX_NAME_LENGTH && (
+          <p className={styles.limit} role="status">
+            {MAX_NAME_LENGTH} character limit reached.
           </p>
         )}
       </form>

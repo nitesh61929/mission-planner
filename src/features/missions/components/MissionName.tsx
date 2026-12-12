@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./MissionName.module.css";
+import { MAX_NAME_LENGTH } from "../types";
 
 type Props = {
   name: string;
@@ -80,6 +81,7 @@ export function MissionName({ name, onRename }: Props) {
         className={styles.input}
         type="text"
         aria-label="Mission name"
+        maxLength={MAX_NAME_LENGTH}
         value={value}
         onChange={(event) => {
           setValue(event.target.value);
@@ -97,6 +99,11 @@ export function MissionName({ name, onRename }: Props) {
       {error && (
         <p id="rename-error" className={styles.fieldError}>
           Enter a name for the mission.
+        </p>
+      )}
+      {value.length >= MAX_NAME_LENGTH && (
+        <p className={styles.limit} role="status">
+          {MAX_NAME_LENGTH} character limit reached.
         </p>
       )}
     </form>

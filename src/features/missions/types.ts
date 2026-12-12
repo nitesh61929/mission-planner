@@ -1,3 +1,5 @@
+export const MAX_NAME_LENGTH = 60;
+
 export type Position = {
   lng: number;
   lat: number;
