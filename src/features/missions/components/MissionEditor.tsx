@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useMissionEditor } from "../state/MissionEditorContext";
 import { EditorHeader } from "./EditorHeader";
 import { WaypointList } from "./WaypointList";
@@ -14,6 +15,17 @@ export function MissionEditor() {
     selectWaypoint,
     deleteWaypoint,
   } = useMissionEditor();
+
+  useEffect(() => {
+    if (!isDirty) return;
+
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+    }
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   if (!draft) return null;
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import styles from "./EditorHeader.module.css";
 
 type Props = {
@@ -17,11 +18,55 @@ export function EditorHeader({
   onReset,
   onBack,
 }: Props) {
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+  const showLeavePrompt = confirmingLeave && isDirty;
+
+  function handleBack() {
+    if (isDirty) {
+      setConfirmingLeave(true);
+    } else {
+      onBack();
+    }
+  }
+
+  function handleSave() {
+    setConfirmingLeave(false);
+    onSave();
+  }
+
+  function handleReset() {
+    setConfirmingLeave(false);
+    onReset();
+  }
+
+  function handleLeaveKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      setConfirmingLeave(false);
+    }
+  }
+
   return (
     <header className={styles.header}>
-      <button className={styles.back} type="button" onClick={onBack}>
-        ← Back to missions
-      </button>
+      {showLeavePrompt ? (
+        <div className={styles.leave} onKeyDown={handleLeaveKeyDown}>
+          <p className={styles.leaveText}>Discard unsaved changes?</p>
+          <button className={styles.discard} type="button" onClick={onBack}>
+            Discard
+          </button>
+          <button
+            className={styles.keep}
+            type="button"
+            onClick={() => setConfirmingLeave(false)}
+          >
+            Keep editing
+          </button>
+        </div>
+      ) : (
+        <button className={styles.back} type="button" onClick={handleBack}>
+          ← Back to missions
+        </button>
+      )}
+
       <h2 className={styles.name}>{name}</h2>
 
       <p
@@ -35,7 +80,7 @@ export function EditorHeader({
         <button
           className={styles.save}
           type="button"
-          onClick={onSave}
+          onClick={handleSave}
           disabled={!isDirty}
         >
           Save
@@ -43,7 +88,7 @@ export function EditorHeader({
         <button
           className={styles.reset}
           type="button"
-          onClick={onReset}
+          onClick={handleReset}
           disabled={!isDirty}
         >
           Reset changes
