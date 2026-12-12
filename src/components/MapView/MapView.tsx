@@ -11,10 +11,13 @@ const token = import.meta.env.VITE_MAPBOX_TOKEN;
 const ROUTE_COLOR = "#1f4fd1";
 
 type Props = {
+  missionId: string | null;
   waypoints: Waypoint[];
+  selectedWaypointId: string | null;
   canEdit: boolean;
   onMapClick: (position: Position) => void;
   onWaypointMove: (id: string, position: Position) => void;
+  onWaypointSelect: (id: string) => void;
 };
 
 function toRouteData(waypoints: Waypoint[]): Feature<LineString> {
@@ -31,20 +34,49 @@ function toRouteData(waypoints: Waypoint[]): Feature<LineString> {
   };
 }
 
+function MapMessage() {
+  return (
+    <div className={styles.message}>
+      <p>The map isn't available right now.</p>
+      {import.meta.env.DEV && (
+        <p className={styles.hint}>
+          Check VITE_MAPBOX_TOKEN in .env and restart the dev server.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function MapView({
+  missionId,
   waypoints,
+  selectedWaypointId,
   canEdit,
   onMapClick,
   onWaypointMove,
+  onWaypointSelect,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const latest = useRef({ canEdit, onMapClick, onWaypointMove });
+  const latest = useRef({
+    waypoints,
+    canEdit,
+    onMapClick,
+    onWaypointMove,
+    onWaypointSelect,
+  });
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapError, setMapError] = useState(false);
 
   useEffect(() => {
-    latest.current = { canEdit, onMapClick, onWaypointMove };
-  }, [canEdit, onMapClick, onWaypointMove]);
+    latest.current = {
+      waypoints,
+      canEdit,
+      onMapClick,
+      onWaypointMove,
+      onWaypointSelect,
+    };
+  }, [waypoints, canEdit, onMapClick, onWaypointMove, onWaypointSelect]);
 
   useEffect(() => {
     if (!token) {
@@ -53,11 +85,13 @@ export function MapView({
       );
       return;
     }
-    if (!containerRef.current) return;
+
+    const container = containerRef.current;
+    if (!container) return;
 
     mapboxgl.accessToken = token;
     const map = new mapboxgl.Map({
-      container: containerRef.current,
+      container,
       style: "mapbox://styles/mapbox/streets-v12",
       center: [0, 20],
       zoom: 2,
@@ -65,7 +99,16 @@ export function MapView({
       doubleClickZoom: false,
     });
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
-    map.on("load", () => setMapLoaded(true));
+
+    let loaded = false;
+    map.on("load", () => {
+      loaded = true;
+      setMapLoaded(true);
+    });
+    map.on("error", (event) => {
+      console.error("Map error:", event.error);
+      if (!loaded) setMapError(true);
+    });
     map.on("click", (event) => {
       if (!latest.current.canEdit) return;
       latest.current.onMapClick({
@@ -75,12 +118,35 @@ export function MapView({
     });
     mapRef.current = map;
 
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(container);
+
     return () => {
+      observer.disconnect();
       map.remove();
       mapRef.current = null;
       setMapLoaded(false);
+      setMapError(false);
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !missionId) return;
+
+    const points = latest.current.waypoints;
+    if (points.length === 0) return;
+
+    if (points.length === 1) {
+      const { lng, lat } = points[0].position;
+      map.jumpTo({ center: [lng, lat], zoom: 12 });
+      return;
+    }
+
+    const bounds = new mapboxgl.LngLatBounds();
+    points.forEach((w) => bounds.extend([w.position.lng, w.position.lat]));
+    map.fitBounds(bounds, { padding: 60, maxZoom: 14, duration: 0 });
+  }, [missionId]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -89,9 +155,13 @@ export function MapView({
     const markers = waypoints.map((waypoint, index) => {
       const element = document.createElement("div");
       element.className = styles.marker;
+      if (waypoint.id === selectedWaypointId) {
+        element.classList.add(styles.selected);
+      }
       element.textContent = String(index + 1);
       element.addEventListener("click", (event) => {
         event.stopPropagation();
+        latest.current.onWaypointSelect(waypoint.id);
       });
 
       const marker = new mapboxgl.Marker({ element, draggable: canEdit })
@@ -109,7 +179,7 @@ export function MapView({
     return () => {
       markers.forEach((marker) => marker.remove());
     };
-  }, [waypoints, canEdit]);
+  }, [waypoints, selectedWaypointId, canEdit]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -133,18 +203,25 @@ export function MapView({
     });
   }, [waypoints, mapLoaded]);
 
+  const showHint = canEdit && waypoints.length === 0;
+
   if (!token) {
-    return (
-      <div className={styles.message}>
-        <p>The map isn't available right now.</p>
-        {import.meta.env.DEV && (
-          <p className={styles.hint}>
-            Set VITE_MAPBOX_TOKEN in .env and restart the dev server.
-          </p>
-        )}
-      </div>
-    );
+    return <MapMessage />;
   }
 
-  return <div ref={containerRef} className={styles.map} />;
+  return (
+    <div className={styles.wrapper}>
+      <div ref={containerRef} className={styles.map} />
+      {showHint && (
+        <p className={styles.emptyHint}>
+          Click the map to add your first waypoint.
+        </p>
+      )}
+      {mapError && (
+        <div className={styles.overlay}>
+          <MapMessage />
+        </div>
+      )}
+    </div>
+  );
 }
