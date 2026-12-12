@@ -1,9 +1,19 @@
 import { useMissionEditor } from "../state/MissionEditorContext";
 import { EditorHeader } from "./EditorHeader";
+import { WaypointList } from "./WaypointList";
 
 export function MissionEditor() {
-  const { draft, isDirty, saveError, save, reset, closeMission } =
-    useMissionEditor();
+  const {
+    draft,
+    isDirty,
+    saveError,
+    selectedWaypointId,
+    save,
+    reset,
+    closeMission,
+    selectWaypoint,
+    deleteWaypoint,
+  } = useMissionEditor();
 
   if (!draft) return null;
 
@@ -17,7 +27,12 @@ export function MissionEditor() {
         onReset={reset}
         onBack={closeMission}
       />
-      <p>Waypoint list goes here</p>
+      <WaypointList
+        waypoints={draft.waypoints}
+        selectedWaypointId={selectedWaypointId}
+        onSelect={selectWaypoint}
+        onDelete={deleteWaypoint}
+      />
     </div>
   );
 }
