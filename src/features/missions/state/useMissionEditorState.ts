@@ -94,6 +94,15 @@ export function useMissionEditorState() {
     dispatch({ type: "missionRenamed", name });
   }
 
+  function deleteMission(missionId: string) {
+    const next = loadMissions().filter((m) => m.id !== missionId);
+    if (!saveMissions(next)) {
+      dispatch({ type: "saveFailed", message: "Couldn't delete the mission." });
+      return;
+    }
+    dispatch({ type: "missionDeleted", missionId });
+  }
+
   return {
     missions,
     draft: state.draft,
@@ -111,5 +120,6 @@ export function useMissionEditorState() {
     save,
     closeMission,
     renameMission,
+    deleteMission,
   };
 }

@@ -168,4 +168,17 @@ describe("missionReducer", () => {
     expect(next.draft?.name).toBe("New name");
     expect(next.missions).toEqual(editingState.missions);
   });
+
+  it("missionDeleted removes the mission and closes the editor", () => {
+    const id = editingState.selectedMissionId!;
+
+    const next = missionReducer(editingState, {
+      type: "missionDeleted",
+      missionId: id,
+    });
+
+    expect(next.missions.some((m) => m.id === id)).toBe(false);
+    expect(next.draft).toBeNull();
+    expect(next.selectedMissionId).toBeNull();
+  });
 });

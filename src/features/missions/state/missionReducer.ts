@@ -19,7 +19,8 @@ export type MissionAction =
   | { type: "missionSaved" }
   | { type: "saveFailed"; message: string }
   | { type: "missionClosed" }
-  | { type: "missionRenamed"; name: string };
+  | { type: "missionRenamed"; name: string }
+  | { type: "missionDeleted"; missionId: string };
 
 export function missionReducer(
   state: MissionState,
@@ -128,6 +129,15 @@ export function missionReducer(
         draft: { ...draft, name: action.name },
       };
     }
+    case "missionDeleted":
+      return {
+        ...state,
+        missions: state.missions.filter((m) => m.id !== action.missionId),
+        selectedMissionId: null,
+        draft: null,
+        selectedWaypointId: null,
+        saveError: null,
+      };
     default:
       return state;
   }
