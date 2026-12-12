@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Mission } from "../types";
+import styles from "./MissionList.module.css";
 
 type Props = {
   missions: Mission[];
@@ -20,30 +21,47 @@ export function MissionList({ missions, onCreate, onSelect }: Props) {
 
   return (
     <div>
-      <h2>Missions</h2>
+      <h2 className={styles.title}>Missions</h2>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="mission-name">Mission name</label>
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <label className={styles.label} htmlFor="mission-name">
+          Mission name
+        </label>
         <input
+          className={styles.input}
           id="mission-name"
           type="text"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <button type="submit">Create mission</button>
+        <button className={styles.create} type="submit">
+          Create mission
+        </button>
       </form>
 
       {missions.length === 0 ? (
-        <p>No missions yet. Create one to get started.</p>
+        <p className={styles.empty}>
+          No missions yet. Create one to get started.
+        </p>
       ) : (
-        <ul>
-          {missions.map((mission) => (
-            <li key={mission.id}>
-              <button type="button" onClick={() => onSelect(mission.id)}>
-                {mission.name} · {mission.waypoints.length} waypoints
-              </button>
-            </li>
-          ))}
+        <ul className={styles.list}>
+          {missions.map((mission) => {
+            const count = mission.waypoints.length;
+            return (
+              <li key={mission.id}>
+                <button
+                  className={styles.item}
+                  type="button"
+                  onClick={() => onSelect(mission.id)}
+                >
+                  <span className={styles.name}>{mission.name}</span>
+                  <span className={styles.count}>
+                    {count} {count === 1 ? "waypoint" : "waypoints"}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
