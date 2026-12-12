@@ -1,3 +1,5 @@
+import styles from "./EditorHeader.module.css";
+
 type Props = {
   name: string;
   isDirty: boolean;
@@ -16,26 +18,43 @@ export function EditorHeader({
   onBack,
 }: Props) {
   return (
-    <header>
-      <button type="button" onClick={onBack}>
-        Back
+    <header className={styles.header}>
+      <button className={styles.back} type="button" onClick={onBack}>
+        ← Back to missions
       </button>
-      <h2>{name}</h2>
+      <h2 className={styles.name}>{name}</h2>
 
-      <p aria-live="polite">
+      <p
+        className={`${styles.status} ${isDirty ? styles.unsaved : styles.saved}`}
+        aria-live="polite"
+      >
         {isDirty ? "Unsaved changes" : "All changes saved"}
       </p>
 
-      <div>
-        <button type="button" onClick={onSave} disabled={!isDirty}>
+      <div className={styles.actions}>
+        <button
+          className={styles.save}
+          type="button"
+          onClick={onSave}
+          disabled={!isDirty}
+        >
           Save
         </button>
-        <button type="button" onClick={onReset} disabled={!isDirty}>
+        <button
+          className={styles.reset}
+          type="button"
+          onClick={onReset}
+          disabled={!isDirty}
+        >
           Reset changes
         </button>
       </div>
 
-      {saveError && <p role="alert">{saveError}</p>}
+      {saveError && (
+        <p className={styles.error} role="alert">
+          {saveError}
+        </p>
+      )}
     </header>
   );
 }
