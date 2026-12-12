@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Waypoint } from "../types";
 import styles from "./WaypointItem.module.css";
 
@@ -18,11 +18,28 @@ export function WaypointItem({
   onDelete,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const removeRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const number = index + 1;
+
+  useEffect(() => {
+    if (confirming) {
+      cancelRef.current?.focus();
+    } else if (restoreFocus.current) {
+      removeRef.current?.focus();
+      restoreFocus.current = false;
+    }
+  }, [confirming]);
+
+  function cancel() {
+    restoreFocus.current = true;
+    setConfirming(false);
+  }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLLIElement>) {
     if (event.key === "Escape" && confirming) {
-      setConfirming(false);
+      cancel();
     }
   }
 
@@ -39,9 +56,10 @@ export function WaypointItem({
             Delete
           </button>
           <button
+            ref={cancelRef}
             className={styles.cancel}
             type="button"
-            onClick={() => setConfirming(false)}
+            onClick={cancel}
           >
             Cancel
           </button>
@@ -61,6 +79,7 @@ export function WaypointItem({
             </span>
           </button>
           <button
+            ref={removeRef}
             className={styles.remove}
             type="button"
             onClick={() => setConfirming(true)}

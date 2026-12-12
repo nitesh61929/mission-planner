@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./EditorHeader.module.css";
 
 type Props = {
@@ -21,6 +21,24 @@ export function EditorHeader({
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const showLeavePrompt = confirmingLeave && isDirty;
 
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+
+  useEffect(() => {
+    if (showLeavePrompt) {
+      keepRef.current?.focus();
+    } else if (restoreFocus.current) {
+      backRef.current?.focus();
+      restoreFocus.current = false;
+    }
+  }, [showLeavePrompt]);
+
+  function keepEditing() {
+    restoreFocus.current = true;
+    setConfirmingLeave(false);
+  }
+
   function handleBack() {
     if (isDirty) {
       setConfirmingLeave(true);
@@ -41,7 +59,7 @@ export function EditorHeader({
 
   function handleLeaveKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
-      setConfirmingLeave(false);
+      keepEditing();
     }
   }
 
@@ -54,15 +72,21 @@ export function EditorHeader({
             Discard
           </button>
           <button
+            ref={keepRef}
             className={styles.keep}
             type="button"
-            onClick={() => setConfirmingLeave(false)}
+            onClick={keepEditing}
           >
             Keep editing
           </button>
         </div>
       ) : (
-        <button className={styles.back} type="button" onClick={handleBack}>
+        <button
+          ref={backRef}
+          className={styles.back}
+          type="button"
+          onClick={handleBack}
+        >
           ← Back to missions
         </button>
       )}
