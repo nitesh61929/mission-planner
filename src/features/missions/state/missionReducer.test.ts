@@ -151,4 +151,11 @@ describe("missionReducer", () => {
     });
     expect(next.saveError).toBeNull();
   });
+
+  it("missionClosed clears the selection and the draft", () => {
+    const next = missionReducer(editingState, { type: "missionClosed" });
+    expect(next.selectedMissionId).toBeNull();
+    expect(next.draft).toBeNull();
+    expect(next.missions).toEqual(editingState.missions);
+  });
 });

@@ -85,6 +85,10 @@ export function useMissionEditorState() {
     }
   }
 
+  function closeMission() {
+    dispatch({ type: "missionClosed" });
+  }
+
   return {
     missions,
     draft: state.draft,
@@ -100,5 +104,6 @@ export function useMissionEditorState() {
     selectWaypoint,
     reset,
     save,
+    closeMission,
   };
 }
