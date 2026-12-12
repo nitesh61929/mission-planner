@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useMissionEditor } from "../state/MissionEditorContext";
 import { EditorHeader } from "./EditorHeader";
 import { WaypointList } from "./WaypointList";
+import { DeleteMission } from "./DeleteMission";
 
 export function MissionEditor() {
   const {
@@ -15,6 +16,7 @@ export function MissionEditor() {
     selectWaypoint,
     deleteWaypoint,
     renameMission,
+    deleteMission,
   } = useMissionEditor();
 
   useEffect(() => {
@@ -46,6 +48,10 @@ export function MissionEditor() {
         selectedWaypointId={selectedWaypointId}
         onSelect={selectWaypoint}
         onDelete={deleteWaypoint}
+      />
+      <DeleteMission
+        name={draft.name}
+        onDelete={() => deleteMission(draft.id)}
       />
     </div>
   );
