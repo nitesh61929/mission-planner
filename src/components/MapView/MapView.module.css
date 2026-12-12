@@ -69,3 +69,9 @@
   z-index: 2;
   background: var(--color-page);
 }
+
+.marker::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
