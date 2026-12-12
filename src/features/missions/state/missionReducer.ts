@@ -18,7 +18,8 @@ export type MissionAction =
   | { type: "changesReset" }
   | { type: "missionSaved" }
   | { type: "saveFailed"; message: string }
-  | { type: "missionClosed" };
+  | { type: "missionClosed" }
+  | { type: "missionRenamed"; name: string };
 
 export function missionReducer(
   state: MissionState,
@@ -109,6 +110,8 @@ export function missionReducer(
         saveError: null,
       };
     }
+    case "saveFailed":
+      return { ...state, saveError: action.message };
     case "missionClosed":
       return {
         ...state,
@@ -117,8 +120,14 @@ export function missionReducer(
         selectedWaypointId: null,
         saveError: null,
       };
-    case "saveFailed":
-      return { ...state, saveError: action.message };
+    case "missionRenamed": {
+      const draft = state.draft;
+      if (!draft) return state;
+      return {
+        ...state,
+        draft: { ...draft, name: action.name },
+      };
+    }
     default:
       return state;
   }

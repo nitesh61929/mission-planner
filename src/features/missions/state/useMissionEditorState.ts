@@ -90,6 +90,10 @@ export function useMissionEditorState() {
     dispatch({ type: "missionClosed" });
   }
 
+  function renameMission(name: string) {
+    dispatch({ type: "missionRenamed", name });
+  }
+
   return {
     missions,
     draft: state.draft,
@@ -106,5 +110,6 @@ export function useMissionEditorState() {
     reset,
     save,
     closeMission,
+    renameMission,
   };
 }

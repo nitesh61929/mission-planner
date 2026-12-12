@@ -158,4 +158,14 @@ describe("missionReducer", () => {
     expect(next.draft).toBeNull();
     expect(next.missions).toEqual(editingState.missions);
   });
+
+  it("missionRenamed changes the draft name only", () => {
+    const next = missionReducer(editingState, {
+      type: "missionRenamed",
+      name: "New name",
+    });
+
+    expect(next.draft?.name).toBe("New name");
+    expect(next.missions).toEqual(editingState.missions);
+  });
 });
