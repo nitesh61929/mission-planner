@@ -89,6 +89,9 @@ export function MissionList({
                   <span className={styles.count}>
                     {count} {count === 1 ? "waypoint" : "waypoints"}
                   </span>
+                  <span className={styles.arrow} aria-hidden="true">
+                    ›
+                  </span>
                 </button>
               </li>
             );
