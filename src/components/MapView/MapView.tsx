@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import styles from "./MapView.module.css";
-import type { Waypoint } from "../../features/missions/types";
+import type { Position, Waypoint } from "../../features/missions/types";
 import type { Feature, LineString } from "geojson";
 
 const token = import.meta.env.VITE_MAPBOX_TOKEN;
@@ -12,6 +12,8 @@ const ROUTE_COLOR = "#1f4fd1";
 
 type Props = {
   waypoints: Waypoint[];
+  canEdit: boolean;
+  onMapClick: (position: Position) => void;
 };
 
 function toRouteData(waypoints: Waypoint[]): Feature<LineString> {
@@ -28,10 +30,17 @@ function toRouteData(waypoints: Waypoint[]): Feature<LineString> {
   };
 }
 
-export function MapView({ waypoints }: Props) {
+export function MapView({ waypoints, canEdit, onMapClick }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
+  const onMapClickRef = useRef(onMapClick);
+  const canEditRef = useRef(canEdit);
   const [mapLoaded, setMapLoaded] = useState(false);
+
+  useEffect(() => {
+    onMapClickRef.current = onMapClick;
+    canEditRef.current = canEdit;
+  }, [onMapClick, canEdit]);
 
   useEffect(() => {
     if (!token) {
@@ -48,8 +57,18 @@ export function MapView({ waypoints }: Props) {
       style: "mapbox://styles/mapbox/streets-v12",
       center: [0, 20],
       zoom: 2,
+      projection: "mercator",
+      doubleClickZoom: false,
     });
+    map.addControl(new mapboxgl.NavigationControl(), "top-right");
     map.on("load", () => setMapLoaded(true));
+    map.on("click", (event) => {
+      if (!canEditRef.current) return;
+      onMapClickRef.current({
+        lng: event.lngLat.lng,
+        lat: event.lngLat.lat,
+      });
+    });
     mapRef.current = map;
 
     return () => {
@@ -67,6 +86,9 @@ export function MapView({ waypoints }: Props) {
       const element = document.createElement("div");
       element.className = styles.marker;
       element.textContent = String(index + 1);
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+      });
       return new mapboxgl.Marker({ element })
         .setLngLat([waypoint.position.lng, waypoint.position.lat])
         .addTo(map);
