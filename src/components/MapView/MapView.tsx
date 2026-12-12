@@ -2,10 +2,15 @@ import { useEffect, useRef } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import styles from "./MapView.module.css";
+import type { Waypoint } from "../../features/missions/types";
 
 const token = import.meta.env.VITE_MAPBOX_TOKEN;
 
-export function MapView() {
+type Props = {
+  waypoints: Waypoint[];
+};
+
+export function MapView({ waypoints }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
 
@@ -32,6 +37,24 @@ export function MapView() {
       mapRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const markers = waypoints.map((waypoint, index) => {
+      const element = document.createElement("div");
+      element.className = styles.marker;
+      element.textContent = String(index + 1);
+      return new mapboxgl.Marker({ element })
+        .setLngLat([waypoint.position.lng, waypoint.position.lat])
+        .addTo(map);
+    });
+
+    return () => {
+      markers.forEach((marker) => marker.remove());
+    };
+  }, [waypoints]);
 
   if (!token) {
     return (
