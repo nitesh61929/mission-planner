@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./EditorHeader.module.css";
+import { MissionName } from "./MissionName";
 
 type Props = {
   name: string;
@@ -8,6 +9,7 @@ type Props = {
   onSave: () => void;
   onReset: () => void;
   onBack: () => void;
+  onRename: (name: string) => void;
 };
 
 export function EditorHeader({
@@ -17,6 +19,7 @@ export function EditorHeader({
   onSave,
   onReset,
   onBack,
+  onRename,
 }: Props) {
   const [confirmingLeave, setConfirmingLeave] = useState(false);
   const showLeavePrompt = confirmingLeave && isDirty;
@@ -91,7 +94,7 @@ export function EditorHeader({
         </button>
       )}
 
-      <h2 className={styles.name}>{name}</h2>
+      <MissionName name={name} onRename={onRename} />
 
       <p
         className={`${styles.status} ${isDirty ? styles.unsaved : styles.saved}`}

@@ -14,6 +14,7 @@ export function MissionEditor() {
     closeMission,
     selectWaypoint,
     deleteWaypoint,
+    renameMission,
   } = useMissionEditor();
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export function MissionEditor() {
         onSave={save}
         onReset={reset}
         onBack={closeMission}
+        onRename={renameMission}
       />
       <WaypointList
         waypoints={draft.waypoints}

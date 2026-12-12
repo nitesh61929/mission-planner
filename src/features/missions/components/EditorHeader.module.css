@@ -19,13 +19,6 @@
   cursor: pointer;
 }
 
-.name {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .status {
   display: inline-block;
   align-self: flex-start;
