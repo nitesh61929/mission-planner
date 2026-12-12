@@ -1,4 +1,5 @@
 import type { Waypoint } from "../types";
+import styles from "./WaypointList.module.css";
 import { WaypointItem } from "./WaypointItem";
 
 type Props = {
@@ -16,11 +17,13 @@ export function WaypointList({
 }: Props) {
   return (
     <section>
-      <h3>Waypoints</h3>
+      <h3 className={styles.title}>Waypoints</h3>
       {waypoints.length === 0 ? (
-        <p>No waypoints yet. Click the map to add one.</p>
+        <p className={styles.empty}>
+          No waypoints yet. Click the map to add one.
+        </p>
       ) : (
-        <ol>
+        <ol className={styles.list}>
           {waypoints.map((waypoint, index) => (
             <WaypointItem
               key={waypoint.id}

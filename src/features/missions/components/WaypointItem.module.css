@@ -1,0 +1,85 @@
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.select,
+.remove,
+.confirm,
+.cancel {
+  min-height: var(--touch-target);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.select {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-panel);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.select:hover {
+  background: var(--color-page);
+}
+
+/* Selected row is styled from the aria-current attribute set in JSX. */
+.select[aria-current="true"] {
+  border-color: var(--color-accent);
+  background: #eef2fd;
+}
+
+.number {
+  font-weight: 600;
+}
+
+.coords {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.remove,
+.cancel {
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.remove {
+  color: var(--color-danger);
+}
+
+.cancel {
+  color: var(--color-text);
+}
+
+.confirm {
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-danger);
+  background: var(--color-danger);
+  color: #fff;
+  font-weight: 500;
+}
+
+.question {
+  flex: 1;
+  align-self: center;
+  margin: 0;
+  font-size: 14px;
+}
+
+.select:focus-visible,
+.remove:focus-visible,
+.confirm:focus-visible,
+.cancel:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

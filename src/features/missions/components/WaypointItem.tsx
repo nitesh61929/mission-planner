@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Waypoint } from "../types";
+import styles from "./WaypointItem.module.css";
 
 type Props = {
   index: number;
@@ -28,26 +29,39 @@ export function WaypointItem({
   return (
     <li onKeyDown={handleKeyDown}>
       {confirming ? (
-        <div>
-          <p>Delete this waypoint?</p>
-          <button type="button" onClick={() => onDelete(waypoint.id)}>
+        <div className={styles.row}>
+          <p className={styles.question}>Delete this waypoint?</p>
+          <button
+            className={styles.confirm}
+            type="button"
+            onClick={() => onDelete(waypoint.id)}
+          >
             Delete
           </button>
-          <button type="button" onClick={() => setConfirming(false)}>
+          <button
+            className={styles.cancel}
+            type="button"
+            onClick={() => setConfirming(false)}
+          >
             Cancel
           </button>
         </div>
       ) : (
-        <div>
+        <div className={styles.row}>
           <button
+            className={styles.select}
             type="button"
             onClick={() => onSelect(waypoint.id)}
             aria-current={isSelected ? "true" : undefined}
           >
-            {number} · {waypoint.position.lat.toFixed(4)},{" "}
-            {waypoint.position.lng.toFixed(4)}
+            <span className={styles.number}>{number}</span>
+            <span className={styles.coords}>
+              {waypoint.position.lat.toFixed(4)},{" "}
+              {waypoint.position.lng.toFixed(4)}
+            </span>
           </button>
           <button
+            className={styles.remove}
             type="button"
             onClick={() => setConfirming(true)}
             aria-label={`Delete waypoint ${number}`}
