@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Mission } from "../types";
 import styles from "./MissionList.module.css";
 
@@ -16,11 +16,17 @@ export function MissionList({
   onSelect,
 }: Props) {
   const [name, setName] = useState("");
+  const [nameError, setNameError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      setNameError(true);
+      inputRef.current?.focus();
+      return;
+    }
     if (onCreate(trimmed)) setName("");
   }
 
@@ -30,18 +36,32 @@ export function MissionList({
 
       <form className={styles.form} onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor="mission-name">
-          Mission name
+          New mission name
         </label>
-        <input
-          className={styles.input}
-          id="mission-name"
-          type="text"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <button className={styles.create} type="submit">
-          Create mission
-        </button>
+        <div className={styles.row}>
+          <input
+            ref={inputRef}
+            className={styles.input}
+            id="mission-name"
+            type="text"
+            placeholder="e.g. Harbor survey"
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setNameError(false);
+            }}
+            aria-invalid={nameError}
+            aria-describedby={nameError ? "mission-name-error" : undefined}
+          />
+          <button className={styles.create} type="submit">
+            Create
+          </button>
+        </div>
+        {nameError && (
+          <p id="mission-name-error" className={styles.fieldError}>
+            Enter a name for the mission.
+          </p>
+        )}
       </form>
 
       {saveError && (
