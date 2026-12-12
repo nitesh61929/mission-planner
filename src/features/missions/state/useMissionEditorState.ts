@@ -27,7 +27,7 @@ export function useMissionEditorState() {
   );
   const dirty = isDirty(state);
 
-  function createMission(name: string) {
+  function createMission(name: string): boolean {
     const mission: Mission = {
       id: createId(),
       name,
@@ -36,9 +36,10 @@ export function useMissionEditorState() {
     };
     if (!saveMissions([...loadMissions(), mission])) {
       dispatch({ type: "saveFailed", message: "Couldn't create the mission." });
-      return;
+      return false;
     }
     dispatch({ type: "missionCreated", mission });
+    return true;
   }
 
   function selectMission(missionId: string) {

@@ -3,12 +3,14 @@ import { MissionEditor } from "./MissionEditor";
 import { MissionList } from "./MissionList";
 
 export function Panel() {
-  const { draft, missions, createMission, selectMission } = useMissionEditor();
+  const { draft, missions, saveError, createMission, selectMission } =
+    useMissionEditor();
 
   if (!draft) {
     return (
       <MissionList
         missions={missions}
+        saveError={saveError}
         onCreate={createMission}
         onSelect={selectMission}
       />

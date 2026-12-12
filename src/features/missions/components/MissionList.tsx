@@ -4,19 +4,24 @@ import styles from "./MissionList.module.css";
 
 type Props = {
   missions: Mission[];
-  onCreate: (name: string) => void;
+  saveError: string | null;
+  onCreate: (name: string) => boolean;
   onSelect: (missionId: string) => void;
 };
 
-export function MissionList({ missions, onCreate, onSelect }: Props) {
+export function MissionList({
+  missions,
+  saveError,
+  onCreate,
+  onSelect,
+}: Props) {
   const [name, setName] = useState("");
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
-    onCreate(trimmed);
-    setName("");
+    if (onCreate(trimmed)) setName("");
   }
 
   return (
@@ -38,6 +43,12 @@ export function MissionList({ missions, onCreate, onSelect }: Props) {
           Create mission
         </button>
       </form>
+
+      {saveError && (
+        <p className={styles.error} role="alert">
+          {saveError}
+        </p>
+      )}
 
       {missions.length === 0 ? (
         <p className={styles.empty}>
