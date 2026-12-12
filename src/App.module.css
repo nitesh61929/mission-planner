@@ -1,0 +1,17 @@
+.app {
+  display: grid;
+  grid-template-columns: var(--panel-width) 1fr;
+  height: 100%;
+}
+
+.panel {
+  background: var(--color-panel);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.map {
+  min-width: 0;
+  padding: var(--space-4);
+}
