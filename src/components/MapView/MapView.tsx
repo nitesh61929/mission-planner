@@ -14,6 +14,7 @@ type Props = {
   waypoints: Waypoint[];
   canEdit: boolean;
   onMapClick: (position: Position) => void;
+  onWaypointMove: (id: string, position: Position) => void;
 };
 
 function toRouteData(waypoints: Waypoint[]): Feature<LineString> {
@@ -30,17 +31,20 @@ function toRouteData(waypoints: Waypoint[]): Feature<LineString> {
   };
 }
 
-export function MapView({ waypoints, canEdit, onMapClick }: Props) {
+export function MapView({
+  waypoints,
+  canEdit,
+  onMapClick,
+  onWaypointMove,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const onMapClickRef = useRef(onMapClick);
-  const canEditRef = useRef(canEdit);
+  const latest = useRef({ canEdit, onMapClick, onWaypointMove });
   const [mapLoaded, setMapLoaded] = useState(false);
 
   useEffect(() => {
-    onMapClickRef.current = onMapClick;
-    canEditRef.current = canEdit;
-  }, [onMapClick, canEdit]);
+    latest.current = { canEdit, onMapClick, onWaypointMove };
+  }, [canEdit, onMapClick, onWaypointMove]);
 
   useEffect(() => {
     if (!token) {
@@ -63,8 +67,8 @@ export function MapView({ waypoints, canEdit, onMapClick }: Props) {
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
     map.on("load", () => setMapLoaded(true));
     map.on("click", (event) => {
-      if (!canEditRef.current) return;
-      onMapClickRef.current({
+      if (!latest.current.canEdit) return;
+      latest.current.onMapClick({
         lng: event.lngLat.lng,
         lat: event.lngLat.lat,
       });
@@ -89,15 +93,23 @@ export function MapView({ waypoints, canEdit, onMapClick }: Props) {
       element.addEventListener("click", (event) => {
         event.stopPropagation();
       });
-      return new mapboxgl.Marker({ element })
+
+      const marker = new mapboxgl.Marker({ element, draggable: canEdit })
         .setLngLat([waypoint.position.lng, waypoint.position.lat])
         .addTo(map);
+
+      marker.on("dragend", () => {
+        const { lng, lat } = marker.getLngLat();
+        latest.current.onWaypointMove(waypoint.id, { lng, lat });
+      });
+
+      return marker;
     });
 
     return () => {
       markers.forEach((marker) => marker.remove());
     };
-  }, [waypoints]);
+  }, [waypoints, canEdit]);
 
   useEffect(() => {
     const map = mapRef.current;
