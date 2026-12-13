@@ -50,66 +50,72 @@ export function EditorHeader({
   }
 
   return (
-    <header className={styles.header}>
-      {showLeavePrompt ? (
-        <div className={styles.leave} onKeyDown={handleKeyDown}>
-          <p className={styles.leaveText}>Discard unsaved changes?</p>
-          <button className={styles.discard} type="button" onClick={onBack}>
-            Discard
+    <>
+      <div className={styles.saveBar}>
+        <div className={styles.topRow}>
+          {showLeavePrompt ? (
+            <div className={styles.leave} onKeyDown={handleKeyDown}>
+              <p className={styles.leaveText}>Discard unsaved changes?</p>
+              <button className={styles.discard} type="button" onClick={onBack}>
+                Discard
+              </button>
+              <button
+                ref={cancelRef}
+                className={styles.keep}
+                type="button"
+                onClick={cancel}
+              >
+                Keep editing
+              </button>
+            </div>
+          ) : (
+            <button
+              ref={triggerRef}
+              className={styles.back}
+              type="button"
+              onClick={handleBack}
+            >
+              ← Missions
+            </button>
+          )}
+
+          <p
+            className={`${styles.status} ${isDirty ? styles.unsaved : styles.saved}`}
+            aria-live="polite"
+          >
+            {isDirty ? "Unsaved changes" : "All changes saved"}
+          </p>
+        </div>
+
+        <div className={styles.actions}>
+          <button
+            className={styles.save}
+            type="button"
+            onClick={handleSave}
+            disabled={!isDirty}
+          >
+            Save
           </button>
           <button
-            ref={cancelRef}
-            className={styles.keep}
+            className={styles.reset}
             type="button"
-            onClick={cancel}
+            onClick={handleReset}
+            disabled={!isDirty}
           >
-            Keep editing
+            Reset changes
           </button>
         </div>
-      ) : (
-        <button
-          ref={triggerRef}
-          className={styles.back}
-          type="button"
-          onClick={handleBack}
-        >
-          ← Back to missions
-        </button>
-      )}
 
-      <MissionName name={name} onRename={onRename} />
-
-      <p
-        className={`${styles.status} ${isDirty ? styles.unsaved : styles.saved}`}
-        aria-live="polite"
-      >
-        {isDirty ? "Unsaved changes" : "All changes saved"}
-      </p>
-
-      <div className={styles.actions}>
-        <button
-          className={styles.save}
-          type="button"
-          onClick={handleSave}
-          disabled={!isDirty}
-        >
-          Save
-        </button>
-        <button
-          className={styles.reset}
-          type="button"
-          onClick={handleReset}
-          disabled={!isDirty}
-        >
-          Reset changes
-        </button>
+        {saveError && (
+          <p className={styles.error} role="alert">
+            {saveError}
+          </p>
+        )}
       </div>
 
-      {saveError && (
-        <p className={styles.error} role="alert">
-          {saveError}
-        </p>
-      )}
-    </header>
+      <div className={styles.nameRow}>
+        <MissionName name={name} onRename={onRename} />
+      </div>
+    </>
   );
 }
