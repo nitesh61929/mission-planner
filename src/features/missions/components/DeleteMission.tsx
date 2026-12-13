@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useInlineConfirm } from "../../../hooks/useInlineConfirm";
 import styles from "./DeleteMission.module.css";
 
 type Props = {
@@ -7,34 +7,12 @@ type Props = {
 };
 
 export function DeleteMission({ name, onDelete }: Props) {
-  const [confirming, setConfirming] = useState(false);
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const deleteRef = useRef<HTMLButtonElement>(null);
-  const restoreFocus = useRef(false);
-
-  useEffect(() => {
-    if (confirming) {
-      cancelRef.current?.focus();
-    } else if (restoreFocus.current) {
-      deleteRef.current?.focus();
-      restoreFocus.current = false;
-    }
-  }, [confirming]);
-
-  function cancel() {
-    restoreFocus.current = true;
-    setConfirming(false);
-  }
-
-  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && confirming) {
-      cancel();
-    }
-  }
+  const { isOpen, open, cancel, handleKeyDown, triggerRef, cancelRef } =
+    useInlineConfirm();
 
   return (
     <div className={styles.wrapper} onKeyDown={handleKeyDown}>
-      {confirming ? (
+      {isOpen ? (
         <>
           <p className={styles.question}>
             Delete "{name}"? This can't be undone.
@@ -53,10 +31,10 @@ export function DeleteMission({ name, onDelete }: Props) {
         </>
       ) : (
         <button
-          ref={deleteRef}
+          ref={triggerRef}
           className={styles.trigger}
           type="button"
-          onClick={() => setConfirming(true)}
+          onClick={open}
         >
           Delete mission
         </button>

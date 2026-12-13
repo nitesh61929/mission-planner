@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useInlineConfirm } from "../../../hooks/useInlineConfirm";
 import type { Waypoint } from "../types";
 import styles from "./WaypointItem.module.css";
 
@@ -17,35 +17,13 @@ export function WaypointItem({
   onSelect,
   onDelete,
 }: Props) {
-  const [confirming, setConfirming] = useState(false);
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const removeRef = useRef<HTMLButtonElement>(null);
-  const restoreFocus = useRef(false);
+  const { isOpen, open, cancel, handleKeyDown, triggerRef, cancelRef } =
+    useInlineConfirm();
   const number = index + 1;
-
-  useEffect(() => {
-    if (confirming) {
-      cancelRef.current?.focus();
-    } else if (restoreFocus.current) {
-      removeRef.current?.focus();
-      restoreFocus.current = false;
-    }
-  }, [confirming]);
-
-  function cancel() {
-    restoreFocus.current = true;
-    setConfirming(false);
-  }
-
-  function handleKeyDown(event: React.KeyboardEvent<HTMLLIElement>) {
-    if (event.key === "Escape" && confirming) {
-      cancel();
-    }
-  }
 
   return (
     <li onKeyDown={handleKeyDown}>
-      {confirming ? (
+      {isOpen ? (
         <div className={styles.row}>
           <p className={styles.question}>Delete this waypoint?</p>
           <button
@@ -79,10 +57,10 @@ export function WaypointItem({
             </span>
           </button>
           <button
-            ref={removeRef}
+            ref={triggerRef}
             className={styles.remove}
             type="button"
-            onClick={() => setConfirming(true)}
+            onClick={open}
             aria-label={`Delete waypoint ${number}`}
           >
             Delete

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useInlineConfirm } from "../../../hooks/useInlineConfirm";
 import styles from "./EditorHeader.module.css";
 import { MissionName } from "./MissionName";
 
@@ -21,71 +21,54 @@ export function EditorHeader({
   onBack,
   onRename,
 }: Props) {
-  const [confirmingLeave, setConfirmingLeave] = useState(false);
-  const showLeavePrompt = confirmingLeave && isDirty;
-
-  const keepRef = useRef<HTMLButtonElement>(null);
-  const backRef = useRef<HTMLButtonElement>(null);
-  const restoreFocus = useRef(false);
-
-  useEffect(() => {
-    if (showLeavePrompt) {
-      keepRef.current?.focus();
-    } else if (restoreFocus.current) {
-      backRef.current?.focus();
-      restoreFocus.current = false;
-    }
-  }, [showLeavePrompt]);
-
-  function keepEditing() {
-    restoreFocus.current = true;
-    setConfirmingLeave(false);
-  }
+  const {
+    isOpen: showLeavePrompt,
+    open,
+    close,
+    cancel,
+    handleKeyDown,
+    triggerRef,
+    cancelRef,
+  } = useInlineConfirm(isDirty);
 
   function handleBack() {
     if (isDirty) {
-      setConfirmingLeave(true);
+      open();
     } else {
       onBack();
     }
   }
 
   function handleSave() {
-    setConfirmingLeave(false);
+    close();
     onSave();
   }
 
   function handleReset() {
-    setConfirmingLeave(false);
+    close();
     onReset();
-  }
-
-  function handleLeaveKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") {
-      keepEditing();
-    }
   }
 
   return (
     <header className={styles.header}>
       {showLeavePrompt ? (
-        <div className={styles.leave} onKeyDown={handleLeaveKeyDown}>
+        <div className={styles.leave} onKeyDown={handleKeyDown}>
           <p className={styles.leaveText}>Discard unsaved changes?</p>
           <button className={styles.discard} type="button" onClick={onBack}>
             Discard
           </button>
           <button
-            ref={keepRef}
+            ref={cancelRef}
             className={styles.keep}
             type="button"
-            onClick={keepEditing}
+            onClick={cancel}
           >
             Keep editing
           </button>
         </div>
       ) : (
         <button
-          ref={backRef}
+          ref={triggerRef}
           className={styles.back}
           type="button"
           onClick={handleBack}
