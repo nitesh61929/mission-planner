@@ -148,6 +148,21 @@ export function MapView({
 
   useEffect(() => {
     const map = mapRef.current;
+    if (!map || !selectedWaypointId) return;
+
+    const selected = latest.current.waypoints.find(
+      (w) => w.id === selectedWaypointId,
+    );
+    if (!selected) return;
+
+    const { lng, lat } = selected.position;
+    if (map.getBounds()?.contains([lng, lat])) return;
+
+    map.easeTo({ center: [lng, lat] });
+  }, [selectedWaypointId]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map) return;
 
     const markers = waypoints.map((waypoint, index) => {
