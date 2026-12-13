@@ -172,6 +172,7 @@ export function MapView({
         element.classList.add(styles.selected);
       }
       element.textContent = String(index + 1);
+      element.setAttribute("aria-label", `Waypoint ${index + 1}`);
       element.addEventListener("click", (event) => {
         event.stopPropagation();
         latest.current.onWaypointSelect(waypoint.id);

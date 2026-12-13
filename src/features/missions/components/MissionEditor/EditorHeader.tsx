@@ -1,6 +1,7 @@
 import { useInlineConfirm } from "../../../../hooks/useInlineConfirm";
 import styles from "./EditorHeader.module.css";
 import { MissionName } from "./MissionName";
+import { useEffect } from "react";
 
 type Props = {
   name: string;
@@ -30,6 +31,10 @@ export function EditorHeader({
     triggerRef,
     cancelRef,
   } = useInlineConfirm(isDirty);
+
+  useEffect(() => {
+    triggerRef.current?.focus();
+  }, [triggerRef]);
 
   function handleBack() {
     if (isDirty) {
