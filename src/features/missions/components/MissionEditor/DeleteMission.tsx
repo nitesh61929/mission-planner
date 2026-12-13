@@ -1,4 +1,4 @@
-import { useInlineConfirm } from "../../../hooks/useInlineConfirm";
+import { useInlineConfirm } from "../../../../hooks/useInlineConfirm";
 import styles from "./DeleteMission.module.css";
 
 type Props = {

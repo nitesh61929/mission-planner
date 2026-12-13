@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { MAX_NAME_LENGTH } from "../types";
-import type { Mission } from "../types";
+import { MAX_NAME_LENGTH } from "../../types";
+import type { Mission } from "../../types";
 import styles from "./MissionList.module.css";
 
 type Props = {

@@ -1,4 +1,4 @@
-import { useInlineConfirm } from "../../../hooks/useInlineConfirm";
+import { useInlineConfirm } from "../../../../hooks/useInlineConfirm";
 import styles from "./EditorHeader.module.css";
 import { MissionName } from "./MissionName";
 

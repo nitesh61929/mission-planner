@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { useMissionEditor } from "../state/MissionEditorContext";
+import { useMissionEditor } from "../../state/MissionEditorContext";
 import { EditorHeader } from "./EditorHeader";
-import { WaypointList } from "./WaypointList";
+import { WaypointList } from "../Waypoints/WaypointList";
 import { DeleteMission } from "./DeleteMission";
 
 export function MissionEditor() {

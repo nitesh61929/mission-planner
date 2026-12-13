@@ -1,6 +1,6 @@
-import type { Waypoint } from "../types";
-import styles from "./WaypointList.module.css";
+import type { Waypoint } from "../../types";
 import { WaypointItem } from "./WaypointItem";
+import styles from "./WaypointList.module.css";
 
 type Props = {
   waypoints: Waypoint[];

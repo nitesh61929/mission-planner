@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./MissionName.module.css";
-import { MAX_NAME_LENGTH } from "../types";
+import { MAX_NAME_LENGTH } from "../../types";
 
 type Props = {
   name: string;

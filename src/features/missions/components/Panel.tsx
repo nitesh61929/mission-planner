@@ -1,6 +1,6 @@
 import { useMissionEditor } from "../state/MissionEditorContext";
-import { MissionEditor } from "./MissionEditor";
-import { MissionList } from "./MissionList";
+import { MissionEditor } from "./MissionEditor/MissionEditor";
+import { MissionList } from "./MissionList/MissionList";
 
 export function Panel() {
   const { draft, missions, saveError, createMission, selectMission } =

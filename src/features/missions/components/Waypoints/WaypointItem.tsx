@@ -1,5 +1,5 @@
-import { useInlineConfirm } from "../../../hooks/useInlineConfirm";
-import type { Waypoint } from "../types";
+import { useInlineConfirm } from "../../../../hooks/useInlineConfirm";
+import type { Waypoint } from "../../types";
 import styles from "./WaypointItem.module.css";
 
 type Props = {
