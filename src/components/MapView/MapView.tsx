@@ -203,7 +203,11 @@ export function MapView({
     });
   }, [waypoints, mapLoaded]);
 
-  const showHint = canEdit && waypoints.length === 0;
+  const hint = !canEdit
+    ? "Create or open a mission to add waypoints."
+    : waypoints.length === 0
+      ? "Click the map to add your first waypoint."
+      : null;
 
   if (!token) {
     return <MapMessage />;
@@ -212,11 +216,7 @@ export function MapView({
   return (
     <div className={styles.wrapper}>
       <div ref={containerRef} className={styles.map} />
-      {showHint && (
-        <p className={styles.emptyHint}>
-          Click the map to add your first waypoint.
-        </p>
-      )}
+      {hint && <p className={styles.emptyHint}>{hint}</p>}
       {mapError && (
         <div className={styles.overlay}>
           <MapMessage />

@@ -33,7 +33,8 @@ export function MissionList({
 
   return (
     <div>
-      <h2 className={styles.title}>Missions</h2>
+      <h1 className={styles.title}>Mission Planner</h1>
+      <p className={styles.intro}>Plan routes by placing waypoints on a map.</p>
 
       <form className={styles.form} onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor="mission-name">
@@ -77,10 +78,17 @@ export function MissionList({
         </p>
       )}
 
+      <h2 className={styles.subtitle}>Your missions</h2>
+
       {missions.length === 0 ? (
-        <p className={styles.empty}>
-          No missions yet. Create one to get started.
-        </p>
+        <>
+          <p className={styles.empty}>No missions yet. Here's how it works:</p>
+          <ol className={styles.steps}>
+            <li>Name a mission and create it.</li>
+            <li>Click the map to add waypoints.</li>
+            <li>Save your changes.</li>
+          </ol>
+        </>
       ) : (
         <ul className={styles.list}>
           {missions.map((mission) => {
