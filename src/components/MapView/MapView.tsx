@@ -111,10 +111,8 @@ export function MapView({
     });
     map.on("click", (event) => {
       if (!latest.current.canEdit) return;
-      latest.current.onMapClick({
-        lng: event.lngLat.lng,
-        lat: event.lngLat.lat,
-      });
+      const { lng, lat } = event.lngLat.wrap();
+      latest.current.onMapClick({ lng, lat });
     });
     mapRef.current = map;
 
@@ -169,7 +167,7 @@ export function MapView({
         .addTo(map);
 
       marker.on("dragend", () => {
-        const { lng, lat } = marker.getLngLat();
+        const { lng, lat } = marker.getLngLat().wrap();
         latest.current.onWaypointMove(waypoint.id, { lng, lat });
       });
 

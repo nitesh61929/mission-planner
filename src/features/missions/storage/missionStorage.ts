@@ -12,7 +12,10 @@ function isWaypoint(value: unknown): value is Waypoint {
   return (
     isRecord(position) &&
     typeof position.lng === "number" &&
-    typeof position.lat === "number"
+    typeof position.lat === "number" &&
+    Number.isFinite(position.lng) &&
+    Number.isFinite(position.lat) &&
+    Math.abs(position.lat) <= 90
   );
 }
 

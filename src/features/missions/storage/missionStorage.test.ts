@@ -38,6 +38,22 @@ describe("loadMissions", () => {
     localStorage.setItem(KEY, JSON.stringify([mission, { id: 7 }]));
     expect(loadMissions()).toEqual([mission]);
   });
+
+  it("skips a mission with a latitude out of range", () => {
+    localStorage.setItem(
+      "missions:v1",
+      JSON.stringify([
+        {
+          id: "m1",
+          name: "Bad data",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          waypoints: [{ id: "w1", position: { lng: 10, lat: 999 } }],
+        },
+      ]),
+    );
+
+    expect(loadMissions()).toEqual([]);
+  });
 });
 
 describe("saveMissions", () => {
